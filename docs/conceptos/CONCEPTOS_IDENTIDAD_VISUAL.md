@@ -135,10 +135,10 @@ color no se entera.
 
 ## 5. Cuando **no hay** manual — que es el caso normal
 
-Hasta aquí, este documento ha supuesto que existe un manual. **En este proyecto
-NO existe**, y por eso §5 no es teoría: es lo que de verdad se hizo.
+Hasta aquí, este documento ha supuesto que existe un manual. Muchas veces no
+existe, y entonces hay que reconstruirlo.
 
-> **«Comercial Los Andes S.A.» es una empresa ficticia**, así que no hay
+> **Ejemplo: «Comercial Los Andes S.A.»** es una empresa ficticia, así que no hay
 > departamento de comunicaciones al que pedirle el PDF ni resolución que citar.
 > El manual de [`MANUAL_DE_MARCA.md`](../dominio/MANUAL_DE_MARCA.md) es
 > **derivado**: se construyó siguiendo los cinco pasos de abajo, y lo dice en su

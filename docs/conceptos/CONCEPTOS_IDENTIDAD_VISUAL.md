@@ -51,7 +51,7 @@ mismo conjunto, y el de este proyecto los tiene todos:
 | **Área de reserva** | Cuánto espacio libre alrededor | El logo pegado al borde o a otro logo |
 | **Usos incorrectos** | Lo que está prohibido, con ejemplos | Discusiones sin final |
 | **Escala de grises** | Qué hacer a una tinta | Conversiones automáticas que borran la marca |
-| **Distribución de la página** | Regiones, ancho del contenido, márgenes, rejilla, espaciado y bordes (§7) | Dos pantallas con los mismos colores que parecen de dos organizaciones |
+| **Distribución de la página** | Regiones, ancho del contenido, márgenes, rejilla, espaciado, bordes y cómo se ve en pantallas pequeñas (§7) | Dos pantallas con los mismos colores que parecen de dos organizaciones |
 
 El **área de reserva** y el **tamaño mínimo** son los dos que más se ignoran
 y los que más delatan a un sistema hecho sin mirar el manual.
@@ -362,6 +362,52 @@ igual que el 4,5:1:
 > del menú, se incumple el 2.4.11. Se arregla con
 > `scroll-padding-top` igual al alto del menú, no quitando el menú fijo.
 
+### En pantallas pequeñas: diseño adaptable
+
+Cómo se ve la página en un celular **también es una decisión del manual**. Si
+nadie la toma, la toma el navegador, que encoge la versión de escritorio hasta
+volverla ilegible.
+
+| Término | Qué es |
+|---|---|
+| **Diseño adaptable** (*responsive web design*) | Una sola página que **se reacomoda** según el ancho de la pantalla: rejilla fluida, imágenes que se encogen y reglas `@media` por punto de quiebre. Lo propuso Ethan Marcotte en 2010 |
+| **Primero el celular** (*mobile first*) | Diseñar **primero la pantalla pequeña** y agregar a medida que crece, con `@media (min-width: …)`. Lo propuso Luke Wroblewski. Obliga a decidir qué es lo esencial |
+| **Escritorio primero** (*desktop first*) | Lo contrario: diseñar para el computador y **quitar** cuando la pantalla se achica, con `@media (max-width: …)` |
+| **Diseño adaptativo** (*adaptive*) | Varias distribuciones **fijas**, una por tamaño, en lugar de una que fluye. Se confunde con el adaptable, pero no es lo mismo |
+| **Consultas de contenedor** (*container queries*) | Que **cada componente** se acomode al espacio de **su caja**, no al de la pantalla. Una tarjeta se ve igual en el menú lateral de un computador y en el ancho completo de un celular |
+| **Ventana gráfica** (*viewport*) | El área visible del navegador. Sin `<meta name="viewport" content="width=device-width, initial-scale=1">`, el celular finge ser un computador de 980 px y encoge todo |
+
+**Qué decide el manual para la pantalla pequeña:**
+
+| Decisión | Ejemplo |
+|---|---|
+| **Qué versión del logo** | En el celular, a menudo el **isotipo solo** o el logosímbolo horizontal pequeño. Por eso el manual define las versiones (§3) y el tamaño mínimo |
+| **Qué pasa con el menú** | Se pliega en un botón (☰), pasa a una barra inferior o a un cajón lateral |
+| **Qué pasa con la barra lateral** | Se esconde en un cajón o baja después del contenido |
+| **Qué pasa con las tablas** | Desplazamiento **dentro** de la tabla, no de toda la página; o cada fila se vuelve una tarjeta |
+| **Márgenes y espaciado** | Más estrechos que en el computador, pero nunca cero |
+| **Tamaño de los objetivos táctiles** | WCAG 2.2 exige **24 × 24 px** como mínimo (2.5.8). Apple recomienda **44 × 44 pt** y Android **48 × 48 dp**: el dedo es menos preciso que el ratón |
+| **Tamaño de la letra** | No bajar el cuerpo de texto de 16 px; en los campos, menos de 16 px hace que el iPhone acerque la página al escribir |
+| **Lo que no se puede depender del ratón** | Nada que solo aparezca al pasar el puntero (*hover*): en el celular no hay puntero |
+| **Orientación** | Que funcione en vertical y en horizontal. WCAG 2.2 lo exige (1.3.4), salvo que una orientación sea esencial |
+
+> **Cómo está este proyecto:**
+> - Tiene la ventana gráfica bien declarada en `App.razor`.
+> - El menú se pliega en un botón por debajo de 992 px (`navbar-expand-lg`).
+> - `app.css` es **escritorio primero**: sus reglas para el teléfono son
+>   `@media (max-width: 575.98px)` y lo achican: títulos de 1,5 rem, tablas
+>   de 0,875 rem y botones de acción en columna.
+> - **11 páginas tienen tablas sin envoltura de desplazamiento**
+>   (`table-responsive`): `Clientes.razor`, `Productos.razor`,
+>   `Usuarios.razor` y otras ocho. En un celular, una tabla ancha hace que se
+>   desplace toda la página y no solo la tabla. El criterio 1.4.10 permite el
+>   desplazamiento en las tablas de datos, pero lo correcto es que ocurra
+>   **dentro de la tabla**.
+>
+> **Se comprueba así:** en el navegador, abra las herramientas (F12), active
+> la vista de dispositivo y ponga **320 px de ancho**. La página no puede
+> obligar a desplazarse a los lados, salvo dentro de una tabla.
+
 ### Cómo se lleva al código
 
 **La misma regla del §6:** los valores van en el archivo de la marca, y las
@@ -469,6 +515,7 @@ Select-String -Path front_blazor\wwwroot\*.css `
 | Las pantallas usan variables, no valores | `app.css` usa `var(--…)`, nunca el hex |
 | **Un solo** estilo de foco | el comando 2 lo encuentra una vez |
 | El ancho del contenido vive en **un solo** lugar | `1100px` aparece una vez, en `marca.css` — hoy aparece **dos** veces en `MainLayout.razor` (§7) |
+| Se usa en **320 px** sin desplazarse a los lados | vista de dispositivo del navegador a 320 px; solo las tablas pueden desplazarse, y por dentro (§7) |
 | El ámbar nunca lleva texto | 2,09 no alcanza ningún umbral — §4 |
 | El verde no se usa para texto pequeño sobre el fondo | 4,46 se queda a cuatro centésimas |
 | El rojo significa **una** cosa: algo falló o se deshizo | No se usa para «destacar» un dato importante |
@@ -572,6 +619,24 @@ verificar que lo cumple **sin discutir de estética**.
     `https://every-layout.dev/`
 16. **Utopia** — escalas fluidas de tipografía y espaciado —
     `https://utopia.fyi/`
+17. **Marcotte, Ethan.** «Responsive Web Design». *A List Apart*, 25 de
+    mayo de 2010. — El artículo que da nombre al diseño adaptable —
+    `https://alistapart.com/article/responsive-web-design/`
+18. **Wroblewski, Luke.** *Mobile First.* A Book Apart, 2011. —
+    `https://abookapart.com/products/mobile-first`
+19. **MDN** — *Container queries* (consultas de contenedor) y *Viewport meta
+    tag* —
+    `https://developer.mozilla.org/es/docs/Web/CSS/CSS_containment/Container_queries`
+    y `https://developer.mozilla.org/en-US/docs/Web/HTML/Viewport_meta_tag`
+20. **WCAG 2.2, entender los criterios 1.4.10 Reflujo y 1.3.4 Orientación** —
+    `https://www.w3.org/WAI/WCAG22/Understanding/reflow.html` y
+    `https://www.w3.org/WAI/WCAG22/Understanding/orientation.html`
+21. **Apple** — *Human Interface Guidelines: Accessibility* (objetivos de
+    44 × 44 pt) —
+    `https://developer.apple.com/design/human-interface-guidelines/accessibility`
+22. **Android Developers** — *Make apps more accessible* (objetivos de
+    48 × 48 dp) —
+    `https://developer.android.com/guide/topics/ui/accessibility/apps`
 
 > Las normas ISO son de pago, pero su alcance y su índice se consultan gratis
 > en el enlace. Las WCAG son públicas y gratuitas, y están traducidas.

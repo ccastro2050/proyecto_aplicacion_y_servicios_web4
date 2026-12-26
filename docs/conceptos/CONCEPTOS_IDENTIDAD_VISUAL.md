@@ -51,6 +51,7 @@ mismo conjunto, y el de este proyecto los tiene todos:
 | **Área de reserva** | Cuánto espacio libre alrededor | El logo pegado al borde o a otro logo |
 | **Usos incorrectos** | Lo que está prohibido, con ejemplos | Discusiones sin final |
 | **Escala de grises** | Qué hacer a una tinta | Conversiones automáticas que borran la marca |
+| **Distribución de la página** | Regiones, ancho del contenido, márgenes, rejilla, espaciado y bordes (§7) | Dos pantallas con los mismos colores que parecen de dos organizaciones |
 
 El **área de reserva** y el **tamaño mínimo** son los dos que más se ignoran
 y los que más delatan a un sistema hecho sin mirar el manual.
@@ -301,7 +302,125 @@ restricción de lo que es una decisión**. El manual manda; el CSS obedece.
 
 ---
 
-## 7. Cómo se comprueba en este proyecto
+## 7. La distribución de la página: la otra mitad de la identidad
+
+Un manual que solo trae colores, tipografías y logo deja la mitad del trabajo
+sin decidir. **Dos pantallas con los mismos colores pueden verse como de dos
+organizaciones distintas** si una tiene el contenido pegado a los bordes y la
+otra lo tiene centrado con aire, si una pone el menú arriba y la otra a un
+lado, si una usa tarjetas con borde y la otra sin borde.
+
+A eso se le llama **distribución de la página**, o *layout*: **cómo se reparte
+la pantalla y con qué medidas**. Igual que el color, es una decisión de la
+identidad. No es gusto de quien programa, y va en el mismo archivo que los
+colores.
+
+### Los términos
+
+| Término | Qué es | En este proyecto |
+|---|---|---|
+| **Regiones** | Las partes fijas de toda página: encabezado (*header*), menú o barra lateral (*sidebar*), contenido principal (*main*), panel lateral (*aside*) y pie (*footer*) | Encabezado con el menú (`NavMenu`), contenido y pie. No hay barra lateral |
+| **Contenedor** | La caja que limita el **ancho máximo** del contenido y lo centra | `max-width: 1100px` |
+| **Márgenes de página** | El espacio entre el borde de la pantalla y el contenido, a los lados | Los del `container` de Bootstrap: medio canal (0,75 rem) a cada lado |
+| **Rejilla** (*grid*) | Las **columnas** en que se divide el contenedor, y el **canal** (*gutter*) entre ellas | La de Bootstrap: 12 columnas, canal de 1,5 rem |
+| **Puntos de quiebre** (*breakpoints*) | Los anchos de pantalla en que la distribución cambia: celular, tableta, computador, pantalla ancha | Los de Bootstrap: 576, 768, 992, 1200 y 1400 px |
+| **Espaciado** | La **escala** de distancias permitidas: entre bloques (*margin*) y dentro de cada uno (*padding*) | **No hay escala declarada:** `app.css` trae valores sueltos (0,25 · 0,4375 · 0,625 · 0,75 · 1 · 1,25 · 1,5 · 1,75 · 2,5 rem) |
+| **Bordes** | Grosor, color y radio de las esquinas; y los separadores | `--bs-border-width`, `--bs-border-color`, `--bs-border-radius` |
+| **Elevación** | Las sombras que dicen qué está «encima» de qué | — |
+| **Densidad** | Si la interfaz es compacta, normal o amplia | Normal |
+| **Capas** (*z-index*) | Qué tapa a qué: menú, ventanas modales, avisos | Las de Bootstrap |
+
+### Qué decide un manual sobre la distribución
+
+| Decisión | Qué resuelve | Si falta |
+|---|---|---|
+| **Regiones y su orden** | Dónde está el menú, qué va en el pie | Cada pantalla pone el menú donde le cabe |
+| **Ancho máximo del contenido** | Que una línea de texto no cruce una pantalla de 27 pulgadas | Párrafos de 200 caracteres que nadie lee |
+| **Márgenes y rejilla por punto de quiebre** | Cómo se ve en celular y en computador | Una versión de escritorio encogida |
+| **Escala de espaciado** | Que los espacios sean pocos y repetidos | Cuarenta distancias distintas, todas «a ojo» |
+| **Bordes y radios** | Que las tarjetas, botones y campos parezcan de la misma familia | Unos cuadrados, otros redondos, otros píldora |
+| **Encabezado y pie: fijos o no, alto, fondo** | Que se reconozca la institución en cualquier pantalla | Un encabezado distinto por módulo |
+
+> **El ancho del texto tiene una regla vieja y sigue vigente:** una línea
+> cómoda tiene entre **45 y 75 caracteres**, con 66 como ideal (Bringhurst).
+> Por eso el contenedor se limita: en este proyecto, a 1.100 px.
+
+### Hay que medirla, como el contraste
+
+La distribución también tiene criterios de accesibilidad, y se pueden comprobar
+igual que el 4,5:1:
+
+| Criterio WCAG 2.2 | Qué exige | Qué toca de la distribución |
+|---|---|---|
+| **1.4.10 Reflujo** (AA) | Que todo se pueda usar con **320 px de ancho** sin desplazarse a los lados | Los márgenes, la rejilla y los puntos de quiebre |
+| **1.4.12 Espaciado del texto** (AA) | Que nada se rompa si el usuario aumenta el interlineado a 1,5 y el espacio entre párrafos al doble | Las alturas fijas: una caja de alto fijo corta el texto |
+| **2.5.8 Tamaño del objetivo** (AA, nuevo en 2.2) | Botones y enlaces de **al menos 24 × 24 px**, o con espacio suficiente alrededor | El *padding* de botones y la separación entre ellos |
+| **2.4.11 Foco no tapado** (AA, nuevo en 2.2) | Que lo que tiene el foco del teclado **no quede oculto** detrás de otra cosa | **Un encabezado fijo** (`sticky-top`) puede tapar el campo al que se llegó con Tab |
+
+> **El último afecta a este proyecto:** el menú está fijo arriba
+> (`sticky-top`). Si una página baja con Tab y el campo enfocado queda detrás
+> del menú, se incumple el 2.4.11. Se arregla con
+> `scroll-padding-top` igual al alto del menú, no quitando el menú fijo.
+
+### Cómo se lleva al código
+
+**La misma regla del §6:** los valores van en el archivo de la marca, y las
+pantallas usan la variable.
+
+```css
+/* marca.css: lo que el manual fija (valores de ejemplo, salvo el ancho) */
+:root {
+  --ancho-contenido:   1100px;   /* el contenedor: ninguna línea de texto más ancha */
+  --margen-pagina:     1rem;     /* a los lados, en celular */
+  --espacio-1: .25rem;  --espacio-2: .5rem;  --espacio-3: 1rem;
+  --espacio-4: 1.5rem;  --espacio-5: 3rem;   /* la escala: no hay otros */
+  --radio:             .375rem;  /* campos y botones */
+  --radio-tarjeta:     .5rem;
+  --alto-encabezado:   3.5rem;   /* también lo usa scroll-padding-top */
+}
+
+/* app.css: cómo se usa */
+.contenido { max-width: var(--ancho-contenido); margin-inline: auto; }
+html       { scroll-padding-top: var(--alto-encabezado); }
+```
+
+> **Y aquí pasa lo mismo que con los colores.** El ancho de 1.100 px está
+> escrito **dos veces a mano** en
+> [`MainLayout.razor`](../../front_blazor/Components/Layout/MainLayout.razor),
+> una en el contenido y otra en el pie, con `style="max-width: 1100px;"`. Hoy
+> coinciden. El día que alguien cambie una y olvide la otra, el pie y el
+> contenido dejan de alinearse, y nadie sabrá cuál de las dos era la buena.
+> **Es la misma lección del foco duplicado: una decisión, un lugar.**
+
+### Lo que un manual derivado puede y no puede decir aquí
+
+Siguiendo el §5:
+- **Sí se puede medir** la distribución de las piezas oficiales: el ancho del
+  sitio web, sus márgenes y el alto de su encabezado. Se anotan como
+  **observación**, con la fuente.
+- **No se puede inventar** una retícula «institucional» que nadie aprobó. Si
+  la organización no la definió, el manual derivado dice **«no consta»** y
+  declara la que usa el sistema como decisión técnica, no de marca.
+
+### Cómo lo resuelven los sistemas de diseño conocidos
+
+No hace falta inventar la rejilla: casi todos coinciden en el método.
+
+| Sistema | Puntos de quiebre | Columnas y canal | Márgenes |
+|---|---|---|---|
+| **Material Design 3** (Google) | Clases de tamaño de ventana: compacta < 600, mediana 600–839, expandida 840–1199, grande 1200–1599, extragrande ≥ 1600 dp | Paneles en lugar de columnas; separación de 24 dp entre paneles | 16 dp en compacta, 24 dp desde mediana |
+| **Carbon** (IBM) | 320, 672, 1056, 1312 y 1584 px | 4, 8 y 16 columnas; canal de 32 px | Medio canal a cada lado |
+| **GOV.UK** (gobierno británico) | Celular, tableta y escritorio | Fracciones (mitad, tercio, dos tercios) | 15 px en celular, 30 px desde tableta; contenedor de 960 px |
+| **Bootstrap 5** (el de este proyecto) | 576, 768, 992, 1200 y 1400 px | 12 columnas; canal de 1,5 rem | Contenedores de 540 a 1320 px |
+
+**Every Layout** (Pickering y Bell) propone otro camino que conviene conocer:
+pocas piezas que se acomodan solas (pila, barra lateral, centro, racimo) en
+lugar de muchos puntos de quiebre. **Utopia** hace lo mismo con el espaciado:
+una escala fluida con `clamp()` que crece con la pantalla en vez de saltar.
+
+---
+
+## 8. Cómo se comprueba en este proyecto
 
 > **Aquí el manual no es un PDF aparte: son dos documentos que se leen juntos.**
 > [`MANUAL_DE_MARCA.md`](../dominio/MANUAL_DE_MARCA.md) explica **qué** y **por
@@ -349,6 +468,7 @@ Select-String -Path front_blazor\wwwroot\*.css `
 | Los colores viven **solo** en `marca.css` | el comando 1 da **0** |
 | Las pantallas usan variables, no valores | `app.css` usa `var(--…)`, nunca el hex |
 | **Un solo** estilo de foco | el comando 2 lo encuentra una vez |
+| El ancho del contenido vive en **un solo** lugar | `1100px` aparece una vez, en `marca.css` — hoy aparece **dos** veces en `MainLayout.razor` (§7) |
 | El ámbar nunca lleva texto | 2,09 no alcanza ningún umbral — §4 |
 | El verde no se usa para texto pequeño sobre el fondo | 4,46 se queda a cuatro centésimas |
 | El rojo significa **una** cosa: algo falló o se deshizo | No se usa para «destacar» un dato importante |
@@ -363,7 +483,7 @@ verificar que lo cumple **sin discutir de estética**.
 
 ---
 
-## 8. Referencias
+## 9. Referencias
 
 ### Científicas
 
@@ -431,6 +551,27 @@ verificar que lo cumple **sin discutir de estética**.
    — `https://www.iso.org/standard/64840.html`
 7. En este repositorio: [`marca.css`](../../front_blazor/wwwroot/marca.css) y el
    archivo `marca.css` del front.
+8. **Bringhurst, Robert.** *The Elements of Typographic Style.* Versión 4.0,
+   Hartley & Marks, 2012. — El largo de línea de 45 a 75 caracteres, con 66
+   como ideal (§2.1.2).
+9. **Müller-Brockmann, Josef.** *Grid Systems in Graphic Design.* Niggli,
+   1981. — El origen de la retícula como decisión de identidad, no de
+   diagramación suelta.
+10. **WCAG 2.2, criterios de distribución:** 1.4.10 Reflujo, 1.4.12
+    Espaciado del texto, 2.4.11 Foco no tapado y 2.5.8 Tamaño del objetivo —
+    `https://www.w3.org/TR/WCAG22/`
+11. **Material Design 3** — *Applying layout* (clases de tamaño de ventana) —
+    `https://m3.material.io/foundations/layout/applying-layout`
+12. **IBM Carbon** — *2x Grid* —
+    `https://carbondesignsystem.com/elements/2x-grid/overview/`
+13. **GOV.UK Design System** — *Layout* —
+    `https://design-system.service.gov.uk/styles/layout/`
+14. **Bootstrap 5** — *Breakpoints* y *Gutters* —
+    `https://getbootstrap.com/docs/5.3/layout/breakpoints/`
+15. **Pickering, Heydon y Bell, Andy.** *Every Layout.* —
+    `https://every-layout.dev/`
+16. **Utopia** — escalas fluidas de tipografía y espaciado —
+    `https://utopia.fyi/`
 
 > Las normas ISO son de pago, pero su alcance y su índice se consultan gratis
 > en el enlace. Las WCAG son públicas y gratuitas, y están traducidas.
